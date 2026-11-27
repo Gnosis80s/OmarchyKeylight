@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "gnosis.kbd-backlight",
   "name": "Keylight",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Gnosis80s",
   "description": "One-click keyboard backlight control for the Omarchy bar: click, scroll or script it, with a glow that shows the level",
   "kinds": [

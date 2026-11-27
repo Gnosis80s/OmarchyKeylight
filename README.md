@@ -15,6 +15,7 @@ You're deep in the zone, the room is dark, and your fingers are hunting for the 
 - **Wakes up the way you left it.** Many laptops boot with the backlight off. Keylight remembers your last level and brings it back as soon as you log in.
 - **Plays nicely with your Fn keys.** It watches the hardware, so brightness changed from the keyboard shows on the icon within a second.
 - **Rescues "broken" drivers.** Some keyboards, such as ASUS `asus-nb-wmi`, always report a brightness of 0, which stalls the stock brightness keys. Keylight tracks the level itself, so the icon, the steps and the restore all keep working.
+- **Fixes touchpad right-click too.** Omarchy makes right-click a two-finger press, so pressing the lower-right corner of the touchpad left-clicks. Keylight turns the corner back into a right-click (tapping with two fingers still right-clicks). Don't want that? See [Configuration](#configuration).
 - **Zero setup.** It finds your backlight on its own (ASUS, ThinkPad, Dell and other `*kbd_backlight*` devices) and uses every level your keyboard has. No backlight? The icon quietly hides.
 - **Multi-monitor ready.** Every monitor's bar shows the same level, whichever one you clicked.
 - **Scriptable.** Bind it to any key or script with `omarchy-shell`, and the icon follows along.
@@ -98,10 +99,19 @@ Keylight needs no setup. If your laptop has more than one backlight device, or y
 { "id": "gnosis.kbd-backlight", "device": "asus::kbd_backlight" }
 ```
 
+To keep Omarchy's two-finger right-click instead of the lower-right-corner fix, turn the touchpad fix off on the same entry:
+
+```json
+{ "id": "gnosis.kbd-backlight", "touchpadCornerRightClick": false }
+```
+
+Then run `hyprctl reload`.
+
 ## How it works
 
 - **Brightness levels.** At startup, Keylight reads how many levels the keyboard has from `/sys/class/leds/<device>/max_brightness`, and sets the brightness with `brightnessctl`.
 - **Saved level.** The level is saved to `~/.local/state/gnosis-kbd-backlight` (or `$XDG_STATE_HOME`). That file lets Keylight restore the level after a reboot, keeps every monitor's bar in sync, and records the level on keyboards that always report 0.
+- **Touchpad right-click.** While the widget is loaded, it sets Hyprland's `input:touchpad:clickfinger_behavior` to `false` with `hyprctl eval`, and sets it again after every Hyprland config reload. Nothing in your config files is changed; remove the plugin and the setting goes back to Omarchy's default at the next reload.
 - **Changes made elsewhere.** Once a second, Keylight re-reads two hardware values. One is `brightness`, which it trusts once it has ever read something other than 0. The other is `brightness_hw_changed`, which the firmware updates when you use the Fn keys, even on drivers whose `brightness` always reads 0.
 
 ## Files

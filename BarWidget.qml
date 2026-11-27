@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Commons
 import qs.Ui
@@ -166,6 +167,30 @@ BarWidget {
     var configured = String(root.setting("device", "") || "").trim()
     if (configured) root.device = configured
     else detectProc.running = true
+    root.applyTouchpadFix()
+  }
+
+  // Bonus laptop fix: Omarchy turns on clickfinger_behavior, so pressing the
+  // lower-right corner of the touchpad left-clicks and right-click needs a
+  // two-finger press. Turn it off so the corner right-clicks again. A Hyprland
+  // reload resets runtime config, so re-apply after each one. Opt out with
+  // "touchpadCornerRightClick": false on this widget's shell.json entry.
+  function applyTouchpadFix() {
+    if (root.setting("touchpadCornerRightClick", true) === false) return
+    touchpadFixProc.running = false
+    touchpadFixProc.running = true
+  }
+
+  Process {
+    id: touchpadFixProc
+    command: ["hyprctl", "eval", "hl.config({ input = { touchpad = { clickfinger_behavior = false } } })"]
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event && String(event.name) === "configreloaded") root.applyTouchpadFix()
+    }
   }
 
   IpcHandler {
